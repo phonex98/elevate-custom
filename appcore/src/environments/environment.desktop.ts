@@ -15,6 +15,5 @@ export const environment = {
   showDebugRibbon: true,
   showActivityDebugData: false,
   showRouteUrl: true,
-  bypassProfileRestoreChecks: false,
-  backendBaseUrl: "http://localhost:8081"
+  bypassProfileRestoreChecks: false
 };

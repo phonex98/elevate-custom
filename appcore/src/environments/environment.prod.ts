@@ -10,6 +10,5 @@ export const environment = {
   showDebugRibbon: false,
   showActivityDebugData: false,
   showRouteUrl: false,
-  bypassProfileRestoreChecks: false,
-  backendBaseUrl: null // Only for desktop app
+  bypassProfileRestoreChecks: false
 };

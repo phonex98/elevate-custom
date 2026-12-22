@@ -21,7 +21,6 @@ import { DesktopMigrationService } from "../../../../desktop/migration/desktop-m
 import { ActivityRecalculateNotification, DesktopActivityService } from "../../activity/impl/desktop-activity.service";
 import { IpcSyncMessageSender } from "../../../../desktop/ipc/ipc-sync-messages-sender.service";
 import { DesktopBackupService } from "../../../../desktop/backup/desktop-backup.service";
-import { DesktopInsightsService } from "../../../../desktop/insights/desktop-insights.service";
 import { SyncEvent } from "@elevate/shared/sync/events/sync.event";
 import { ConnectorSyncDateTime } from "@elevate/shared/models/sync/connector-sync-date-time.model";
 import { BackupEvent } from "@elevate/shared/models/backup/backup-event.int";
@@ -48,7 +47,6 @@ export class DesktopSyncService extends SyncService<ConnectorSyncDateTime[]> imp
   public syncEvents$: Subject<SyncEvent>;
   public syncSubscription: Subscription;
   public currentConnectorType: ConnectorType;
-  private previousLastActivityStartTime: number;
 
   public CONNECTOR_SYNC_FROM_DATE_TIME_MAP: Map<ConnectorType, () => Promise<number>> = new Map<
     ConnectorType,
@@ -80,7 +78,6 @@ export class DesktopSyncService extends SyncService<ConnectorSyncDateTime[]> imp
     @Inject(IpcSyncMessageSender) public readonly ipcSyncMessageSender: IpcSyncMessageSender,
     @Inject(StravaConnectorInfoService) public readonly stravaConnectorInfoService: StravaConnectorInfoService,
     @Inject(FileConnectorInfoService) public readonly fsConnectorInfoService: FileConnectorInfoService,
-    @Inject(DesktopInsightsService) private readonly insightsService: DesktopInsightsService,
     @Inject(LoggerService) public readonly logger: LoggerService,
     @Inject(ConnectorSyncDateTimeDao) public readonly connectorSyncDateTimeDao: ConnectorSyncDateTimeDao,
     @Inject(MatSnackBar) private readonly snackBar: MatSnackBar,
@@ -97,7 +94,6 @@ export class DesktopSyncService extends SyncService<ConnectorSyncDateTime[]> imp
     );
     this.syncSubscription = null;
     this.currentConnectorType = null;
-    this.previousLastActivityStartTime = null;
     this.syncEvents$ = new Subject<SyncEvent>(); // Starting new sync
     this.stravaConnectorInfoService.listenForCredentialsUpdates(this.syncEvents$);
 
@@ -164,9 +160,6 @@ export class DesktopSyncService extends SyncService<ConnectorSyncDateTime[]> imp
         const userSettings: BaseUserSettings = result[1] as BaseUserSettings;
         const connectorSyncFromDateTime: number = result[2] as number;
         const mostRecentActivity: Activity = result[3] as Activity;
-
-        // When fast sync keep tracking of the most recent activity before syncing: we need it to get the activity delta added once done.
-        this.previousLastActivityStartTime = mostRecentActivity && fastSync ? mostRecentActivity.startTimestamp : null;
 
         // Get timestamp on which we have to sync
         const syncFromDateTime = connectorSyncFromDateTime && fastSync ? connectorSyncFromDateTime : null;
@@ -343,16 +336,6 @@ export class DesktopSyncService extends SyncService<ConnectorSyncDateTime[]> imp
         return this.desktopDataStore.persist(true);
       })
       .then(() => {
-        // Push insight activities
-        const findActivities = this.previousLastActivityStartTime
-          ? this.activityService.findSince(this.previousLastActivityStartTime)
-          : this.activityService.find();
-
-        // Push insight activities: replace all on remote if no old activity given
-        findActivities.then(activities =>
-          this.insightsService.registerActivities(activities, !this.previousLastActivityStartTime)
-        );
-
         this.logger.debug(completeSyncEvent);
         this.isSyncing$.next(false);
         syncEvents$.next(completeSyncEvent); // Forward for upward UI use.

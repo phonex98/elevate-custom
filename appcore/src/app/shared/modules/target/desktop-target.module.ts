@@ -26,7 +26,6 @@ import { UserSettingsService } from "../../services/user-settings/user-settings.
 import { DesktopUserSettingsService } from "../../services/user-settings/desktop/desktop-user-settings.service";
 import { AthleteService } from "../../services/athlete/athlete.service";
 import { DesktopAthleteService } from "../../services/athlete/desktop/desktop-athlete.service";
-import { DesktopInsightsService } from "../../../desktop/insights/desktop-insights.service";
 import { IpcSyncMessageSender } from "../../../desktop/ipc/ipc-sync-messages-sender.service";
 import { DesktopRestoreDialogComponent } from "../../dialogs/backups/desktop/desktop-restore-dialog.component";
 import { DesktopBackupService } from "../../../desktop/backup/desktop-backup.service";
@@ -34,7 +33,6 @@ import { DesktopUpdateService } from "../../../desktop/app-update/desktop-update
 import { IpcStorageService } from "../../../desktop/ipc/ipc-storage.service";
 import { WindowService } from "../../services/window/window.service";
 import { DesktopWindowService } from "../../services/window/desktop-window.service";
-import { MachineService } from "../../../desktop/machine/machine.service";
 import { RuntimeInfoService } from "../../../desktop/machine/runtime-info.service";
 import { MapTokenService } from "../../../desktop/mapbox/map-token.service";
 
@@ -56,9 +54,7 @@ import { MapTokenService } from "../../../desktop/mapbox/map-token.service";
     PropertiesDao,
     StravaConnectorInfoDao,
     FileConnectorInfoService,
-    DesktopInsightsService,
     MapTokenService,
-    MachineService,
     RuntimeInfoService,
     { provide: WindowService, useClass: DesktopWindowService },
     { provide: AthleteService, useClass: DesktopAthleteService },

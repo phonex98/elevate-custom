@@ -4,6 +4,7 @@ import { Platform } from "@elevate/shared/enums/platform.enum";
 import { Arch } from "@elevate/shared/enums/arch";
 import { GhAsset, GhRelease } from "@elevate/shared/models/updates/gh-release.model";
 import { AutoUpdateNotify, StaticUpdateNotify } from "@elevate/shared/models/updates/update-notify";
+import { build, repository } from "../../package.json";
 
 describe("UpdateHandler", () => {
   let updateHandler: UpdateHandler;
@@ -11,6 +12,12 @@ describe("UpdateHandler", () => {
   beforeEach(done => {
     updateHandler = container.resolve(UpdateHandler);
     done();
+  });
+
+  it("should look for updates in this fork, for both manual & automatic updates", () => {
+    expect(repository.url).toEqual("https://github.com/phonex98/elevate-custom");
+    expect(`https://github.com/${build.publish.owner}/${build.publish.repo}`).toEqual(repository.url);
+    expect(updateHandler.getRepositoryUrl()).toEqual(repository.url);
   });
 
   describe("Get github release by platform", () => {

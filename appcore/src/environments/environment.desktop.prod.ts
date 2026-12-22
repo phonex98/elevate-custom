@@ -15,6 +15,5 @@ export const environment = {
   showDebugRibbon: false,
   showActivityDebugData: false,
   showRouteUrl: false,
-  bypassProfileRestoreChecks: false,
-  backendBaseUrl: "https://api.elevate-app.duckdns.org"
+  bypassProfileRestoreChecks: false
 };
